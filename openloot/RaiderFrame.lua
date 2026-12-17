@@ -341,16 +341,25 @@ function Frame:CreateRow(parent)
 		end
 	end)
 
-	-- The icon fills the row, a few pixels short of its top and bottom.
-	row.icon = ui:Icon(row.item, ROW_HEIGHT - 8)
-	row.icon:SetPoint("LEFT", ui:P(4), 0)
+	-- The icon fills the row with exactly 3 screen pixels above and below.
+	-- Counted in whole pixels, so it never sits a pixel off centre.
+	local px = ui:Pixel()
+	local rowPx = math.floor(ui:P(ROW_HEIGHT) / px + 0.5)
+	local edgePx = 3
+	row.icon = ui:Icon(row.item, (rowPx - 2 * edgePx) * px)
+	row.icon:SetPoint("TOPLEFT", row.item, "TOPLEFT", ui:P(4), -edgePx * px)
+	-- The name and the stat line, as one block centred on the icon.
+	local lineGap = ui:P(3)
+	-- The name (13) is taller than the stat line (11): shift the pair down
+	-- by half the difference so the block, not the gap, is centred.
+	local shift = (13 - 11) / 2
 	row.link = ui:Text(row.item, "OVERLAY", "GameFontHighlight", 13)
-	row.link:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", ui:P(6), -ui:P(2))
+	row.link:SetPoint("BOTTOMLEFT", row.icon, "RIGHT", ui:P(6), ui:Snap(lineGap / 2 - shift))
 	row.link:SetPoint("RIGHT", -ui:P(4), 0)
 	row.link:SetJustifyH("LEFT")
 	row.link:SetWordWrap(false)
 	row.meta = ui:Text(row.item, "OVERLAY", "GameFontDisableSmall")
-	row.meta:SetPoint("TOPLEFT", row.link, "BOTTOMLEFT", 0, -ui:P(3))
+	row.meta:SetPoint("TOPLEFT", row.icon, "RIGHT", ui:P(6), ui:Snap(-lineGap / 2 - shift))
 	row.meta:SetPoint("RIGHT", -ui:P(4), 0)
 	row.meta:SetJustifyH("LEFT")
 	row.meta:SetWordWrap(false)

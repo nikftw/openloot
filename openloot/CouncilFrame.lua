@@ -593,8 +593,6 @@ function Frame:CreateIcon()
 		end
 		if self.selectedState then
 			OL.UI:Hairline(self, C.accent[1], C.accent[2], C.accent[3], 1, 2)
-		elseif self.hot then
-			OL.UI:Hairline(self, 0.75, 0.78, 0.85, 1, 1)
 		else
 			self:SetQuality(self.itemLink, 1)
 		end

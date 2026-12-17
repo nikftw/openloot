@@ -153,7 +153,7 @@ function UI:Face(widget, size, flags)
 	delta = math.max(-2, math.min(4, delta - self.FONT_SIZE))
 	pcall(widget.SetFont, widget, self.FONT, (size or self.FONT_SIZE) + delta, flags or "")
 	if widget.SetShadowOffset then
-		pcall(widget.SetShadowOffset, widget, 1, -1)
+		pcall(widget.SetShadowOffset, widget, 0, 0)
 	end
 	if widget.SetShadowColor then
 		pcall(widget.SetShadowColor, widget, 0, 0, 0, 0.6)
@@ -569,14 +569,10 @@ function UI:Icon(parent, size)
 		local crop = self.crop or UI.ICON_CROP
 		texture:SetTexCoord(crop[1], crop[2], crop[3], crop[4])
 	end
-	-- A border in the item's quality colour, or plain when there is none.
-	function holder:SetQuality(link, thickness)
-		local red, green, blue = UI:QualityColor(link)
-		if red then
-			UI:Hairline(self, red, green, blue, 0.9, thickness or 1)
-		else
-			UI:Hairline(self, UI.C.border[1], UI.C.border[2], UI.C.border[3], 1, thickness or 1)
-		end
+	-- Item icons have no border: the art is the edge, as before the restyle.
+	-- Kept as a call so callers need not change; it clears any border.
+	function holder:SetQuality()
+		UI:ClearHairline(self)
 	end
 	function holder:SetIcon(icon)
 		if icon ~= nil and icon == self.icon then
@@ -831,7 +827,6 @@ local function raiseWindow(frame)
 		widget:SetFrameStrata(strata)
 		widget:SetFrameLevel(level + offset)
 	end
-	lift(frame.shadow, -1)
 	lift(frame.titleBar, 2)
 	lift(frame.closeButton, 4)
 	lift(frame.alphaSlider, 4)
@@ -866,7 +861,7 @@ function UI:ToggleResize()
 end
 
 local function scaleChrome(frame, scale)
-	for _, widget in ipairs({ frame, frame.shadow, frame.titleBar, frame.closeButton, frame.alphaSlider }) do
+	for _, widget in ipairs({ frame, frame.titleBar, frame.closeButton, frame.alphaSlider }) do
 		if widget then
 			widget:SetScale(scale)
 		end
@@ -905,9 +900,6 @@ function UI:TitleMarkup(title)
 	return title
 end
 
--- A soft shadow around a window: a few dark rings, widest and faintest last.
-local SHADOW = { { 1, 0.34 }, { 3, 0.16 }, { 6, 0.08 }, { 10, 0.04 } }
-
 function UI:CreateWindow(title, width, height, placeKey)
 	local frame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
 	frame:SetSize(UI:Snap(width), UI:Snap(height))
@@ -918,26 +910,12 @@ function UI:CreateWindow(title, width, height, placeKey)
 	frame:SetFrameLevel(1)
 	frame:SetClipsChildren(true)
 	frame:EnableMouse(true)
-	-- Flat, with no edge line: the title bar and the shadow mark the window.
+	-- Flat: no edge line and no shadow, as before the restyle.
 	frame:SetBackdrop({ bgFile = UI.WHITE })
 	frame:SetBackdropColor(UI:Color("bg"))
 
-	local shadow = CreateFrame("Frame", nil, UIParent)
-	shadow:SetFrameStrata("DIALOG")
-	shadow:SetAllPoints(frame)
-	for _, ring in ipairs(SHADOW) do
-		local spread = UI:P(ring[1])
-		local tex = shadow:CreateTexture(nil, "BACKGROUND")
-		tex:SetTexture(UI.WHITE)
-		tex:SetVertexColor(0, 0, 0, ring[2])
-		tex:SetPoint("TOPLEFT", frame, "TOPLEFT", -spread, spread)
-		tex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", spread, -spread - UI:P(1))
-	end
-	shadow:Hide()
-	frame.shadow = shadow
-
 	local function chrome(self, shown)
-		for _, widget in ipairs({ self.shadow, self.titleBar, self.closeButton, self.alphaSlider }) do
+		for _, widget in ipairs({ self.titleBar, self.closeButton, self.alphaSlider }) do
 			if widget then
 				widget:SetShown(shown)
 			end
@@ -1102,7 +1080,7 @@ function UI:CreateWindow(title, width, height, placeKey)
 		end
 		self.alphaValue = value
 		self:SetAlpha(value)
-		for _, widget in ipairs({ self.shadow, self.titleBar, self.closeButton, self.alphaSlider }) do
+		for _, widget in ipairs({ self.titleBar, self.closeButton, self.alphaSlider }) do
 			if widget then
 				widget:SetAlpha(value)
 			end
@@ -1267,7 +1245,6 @@ local function showPrompt(title, body, buttons)
 		prompt = UI:CreateWindow("OpenLoot", PROMPT_WIDTH, 96, "OpenLoot Prompt")
 		prompt.noGrip = true
 		prompt:SetFrameStrata("FULLSCREEN_DIALOG")
-		prompt.shadow:SetFrameStrata("FULLSCREEN_DIALOG")
 		prompt.titleBar:SetFrameStrata("FULLSCREEN_DIALOG")
 		prompt.closeButton:SetFrameStrata("FULLSCREEN_DIALOG")
 		if prompt.alphaSlider then
