@@ -6,8 +6,8 @@ local UI = OL.UI
 UI.WHITE = "Interface\\Buttons\\WHITE8X8"
 UI.FONT = "Fonts\\ARIALN.ttf"
 UI.FONT_SIZE = 12
-UI.TITLE_H = 26
-UI.PAD = 6
+UI.TITLE_H = 24
+UI.PAD = 4
 
 -- One palette for every window: a cool, dark slate with the OpenLoot blue as
 -- the accent. Everything that draws a colour takes it from here.
@@ -1254,10 +1254,10 @@ local promptQueue = {}
 -- Prompts open in the middle of the screen, sized to their text, with the
 -- buttons centred under it. The first button is the main answer and is blue,
 -- unless a button names its own kind.
-local PROMPT_WIDTH = 340
-local PROMPT_PAD = 12
-local PROMPT_BUTTON_W = 96
-local PROMPT_BUTTON_H = 22
+local PROMPT_WIDTH = 320
+local PROMPT_PAD = 8
+local PROMPT_BUTTON_W = 90
+local PROMPT_BUTTON_H = 20
 
 local function showPrompt(title, body, buttons)
 	if not prompt then
@@ -1301,10 +1301,10 @@ local function showPrompt(title, body, buttons)
 	prompt.body:SetWidth(contentWidth - 2 * UI:P(PROMPT_PAD))
 	prompt.body:SetText(body)
 	local textHeight = prompt.body:GetStringHeight() or UI:P(14)
-	prompt:SetHeight(UI:FitHeight(UI:Snap(UI:P(PROMPT_PAD) + textHeight + UI:P(14) + UI:P(PROMPT_BUTTON_H) + UI:P(PROMPT_PAD))))
+	prompt:SetHeight(UI:FitHeight(UI:Snap(UI:P(PROMPT_PAD) + textHeight + UI:P(10) + UI:P(PROMPT_BUTTON_H) + UI:P(PROMPT_PAD))))
 	prompt:ClearAllPoints()
-	prompt:SetPoint("CENTER", UIParent, "CENTER", 0, UI:P(80))
-	local gap = UI:P(8)
+	prompt:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+	local gap = UI:P(6)
 	local count = #buttons
 	local rowWidth = count * UI:P(PROMPT_BUTTON_W) + math.max(0, count - 1) * gap
 	local startX = UI:Snap((contentWidth - rowWidth) / 2)

@@ -4,13 +4,13 @@ OL.History = {}
 local History = OL.History
 
 local SESSION_W = 150
-local SESSION_H = 38
+local SESSION_H = 32
 local NAME_W = 104
 local ITEM_X = 116
 local RESPONSE_W = 76
 local TIME_W = 86
-local AWARD_H = 26
-local HEAD_Y = 32
+local AWARD_H = 22
+local HEAD_Y = 28
 local ALL = "*all*"
 
 -- The By player view: where each number sits.
@@ -728,12 +728,12 @@ function History:CreateSessionButton(parent)
 	button.stripe:SetPoint("BOTTOMLEFT", 0, 0)
 	button.stripe:SetWidth(ui:P(3))
 	button.title = ui:Text(button, "OVERLAY", "GameFontHighlightSmall", 12)
-	button.title:SetPoint("TOPLEFT", ui:P(10), -ui:P(5))
+	button.title:SetPoint("TOPLEFT", ui:P(9), -ui:P(4))
 	button.title:SetPoint("RIGHT", -ui:P(6), 0)
 	button.title:SetJustifyH("LEFT")
 	button.title:SetWordWrap(false)
 	button.sub = ui:Text(button, "OVERLAY", "GameFontDisableSmall", 11)
-	button.sub:SetPoint("TOPLEFT", button.title, "BOTTOMLEFT", 0, -ui:P(3))
+	button.sub:SetPoint("TOPLEFT", button.title, "BOTTOMLEFT", 0, -ui:P(2))
 	button.sub:SetPoint("RIGHT", -ui:P(6), 0)
 	button.sub:SetJustifyH("LEFT")
 	button.sub:SetWordWrap(false)

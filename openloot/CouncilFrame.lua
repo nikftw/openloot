@@ -38,22 +38,22 @@ local function hideTip()
 	OL.UI:HideTip()
 end
 
-local ROW_H = 26
-local HEAD_H = 40
+local ROW_H = 22
+local HEAD_H = 36
 local ICON_SIZE = 36
 local ICONS_PER_COLUMN = 10
 
 local COLS = {
-	{ key = "name", label = "Name", width = 150 },
-	{ key = "rank", label = "Rank", width = 108 },
-	{ key = "officerNote", label = "Officer note", width = 72 },
-	{ key = "response", label = "Response", width = 72 },
-	{ key = "playerNote", label = "", width = 22 },
-	{ key = "slotIlvl", label = "iLvl", width = 40 },
-	{ key = "diff", label = "+/-", width = 40 },
-	{ key = "s1", label = "Gear", width = 24 },
-	{ key = "s2", label = "", width = 24 },
-	{ key = "votes", label = "Votes", width = 44 },
+	{ key = "name", label = "Name", width = 124 },
+	{ key = "rank", label = "Rank", width = 84 },
+	{ key = "officerNote", label = "Officer note", width = 68 },
+	{ key = "response", label = "Response", width = 64 },
+	{ key = "playerNote", label = "", width = 20 },
+	{ key = "slotIlvl", label = "iLvl", width = 32 },
+	{ key = "diff", label = "+/-", width = 34 },
+	{ key = "s1", label = "Gear", width = 22 },
+	{ key = "s2", label = "", width = 22 },
+	{ key = "votes", label = "Votes", width = 38 },
 }
 
 -- Columns a click on the header sorts by. Numbers sort highest first; an
@@ -104,9 +104,9 @@ end
 -- The width the window needs: the icon column, then a row of every column
 -- and, after a small gap, the hovered row's Vote and Award buttons, plus
 -- room for the scroll bar. No more, so the buttons sit next to Votes.
-local ACTIONS = 132
+local ACTIONS = 116
 local SCROLL_ROOM = 10
-local PANE_GAP = 8
+local PANE_GAP = 6
 
 function Frame:WantWidth(iconWidth)
 	local columnsEnd = 0
@@ -160,7 +160,7 @@ function Frame:Ensure()
 	self.main:SetPoint("BOTTOMRIGHT", 0, 0)
 
 	-- The selected item: icon, name, details, and what can be done with it.
-	self.itemIcon = ui:Icon(self.main, 34)
+	self.itemIcon = ui:Icon(self.main, 32)
 	self.itemIcon:SetPoint("TOPLEFT", 0, -ui:P(2))
 	self.itemIcon:EnableMouse(true)
 	self.itemIcon:SetScript("OnEnter", function(icon)
@@ -168,11 +168,11 @@ function Frame:Ensure()
 	end)
 	self.itemIcon:SetScript("OnLeave", hideTip)
 
-	self.disenchant = ui:FlatButton(self.main, "Disenchant", 86, 22)
+	self.disenchant = ui:FlatButton(self.main, "Disenchant", 80, 20)
 	self.disenchant:SetKind("tint", ui:Color("disenchant"))
-	self.disenchant:SetPoint("TOPRIGHT", 0, -ui:P(8))
+	self.disenchant:SetPoint("TOPRIGHT", 0, -ui:P(7))
 	self.disenchant:SetTip("Disenchant", "Nobody gets it: it goes to the enchanter.")
-	self.skip = ui:FlatButton(self.main, "Skip", 56, 22)
+	self.skip = ui:FlatButton(self.main, "Skip", 50, 20)
 	self.skip:SetPoint("RIGHT", self.disenchant, "LEFT", -ui:P(6), 0)
 	self.skip:SetTip("Skip", "Close this item without awarding it.")
 	self.skip:SetScript("OnClick", function()
@@ -182,13 +182,13 @@ function Frame:Ensure()
 		OL.Session:Close(self.selected, "disenchant")
 	end)
 	-- A settled item: put it back up for a new award, skip or disenchant.
-	self.reopen = ui:FlatButton(self.main, "Reopen", 70, 22)
-	self.reopen:SetPoint("TOPRIGHT", 0, -ui:P(8))
+	self.reopen = ui:FlatButton(self.main, "Reopen", 64, 20)
+	self.reopen:SetPoint("TOPRIGHT", 0, -ui:P(7))
 	self.reopen:SetTip("Reopen", "Put this item back up for a new decision.")
 	self.reopen:SetScript("OnClick", function()
 		OL.Session:ReopenItem(self.selected)
 	end)
-	self.status = ui:Pill(self.main, 22)
+	self.status = ui:Pill(self.main, 20)
 	self.status:SetPoint("RIGHT", self.reopen, "LEFT", -ui:P(6), 0)
 	self.status:Hide()
 
@@ -196,15 +196,15 @@ function Frame:Ensure()
 	self.itemText:SetJustifyH("LEFT")
 	self.itemText:SetWordWrap(false)
 	self.itemIlvl = ui:Text(self.main, "OVERLAY", "GameFontDisableSmall")
-	self.itemIlvl:SetPoint("TOPLEFT", self.itemIcon, "TOPRIGHT", ui:P(10), -ui:P(21))
+	self.itemIlvl:SetPoint("TOPLEFT", self.itemIcon, "TOPRIGHT", ui:P(8), -ui:P(19))
 	self.itemIlvl:SetPoint("RIGHT", self.main, "RIGHT", 0, 0)
 	self.itemIlvl:SetJustifyH("LEFT")
 	self.itemIlvl:SetWordWrap(false)
 
 	-- Column titles, with a line under them.
 	self.header = CreateFrame("Frame", nil, self.main)
-	self.header:SetPoint("TOPLEFT", 0, -ui:P(HEAD_H + 6))
-	self.header:SetPoint("TOPRIGHT", 0, -ui:P(HEAD_H + 6))
+	self.header:SetPoint("TOPLEFT", 0, -ui:P(HEAD_H + 3))
+	self.header:SetPoint("TOPRIGHT", 0, -ui:P(HEAD_H + 3))
 	self.header:SetHeight(ui:P(18))
 	self.headerLabels = {}
 	walkCols(function(col, left, width)
@@ -245,7 +245,7 @@ function Frame:Ensure()
 	line:SetPoint("BOTTOMRIGHT", 0, 0)
 
 	local scroll = ui:CreateScroll(self.main)
-	scroll:SetPoint("TOPLEFT", self.header, "BOTTOMLEFT", 0, -ui:P(3))
+	scroll:SetPoint("TOPLEFT", self.header, "BOTTOMLEFT", 0, -ui:P(2))
 	scroll:SetPoint("BOTTOMRIGHT", 0, 0)
 	local wheel = scroll:GetScript("OnMouseWheel")
 	scroll:SetScript("OnMouseWheel", function(selfScroll, delta)
@@ -329,7 +329,7 @@ function Frame:HoverRow(row)
 	votes:SetTip(mine and "Take back your vote" or "Vote for " .. (row.short or ""))
 	local award = row.actions.award
 	award:SetText(row.awarded and "Reassign" or "Award")
-	award:SetWidth(OL.UI:P(row.awarded and 74 or 62))
+	award:SetWidth(OL.UI:P(row.awarded and 68 or 58))
 	award:SetTip(row.awarded and ("Give it to " .. (row.short or "") .. " instead") or ("Give it to " .. (row.short or "")))
 	row.actions:Show()
 end
@@ -462,7 +462,7 @@ function Frame:Refresh()
 	self:ShowStatus(item, open)
 	self.itemText:ClearAllPoints()
 	if item then
-		self.itemText:SetPoint("TOPLEFT", self.itemIcon, "TOPRIGHT", ui:P(10), -ui:P(2))
+		self.itemText:SetPoint("TOPLEFT", self.itemIcon, "TOPRIGHT", ui:P(8), -ui:P(2))
 	else
 		self.itemText:SetPoint("TOPLEFT", self.main, "TOPLEFT", 0, -ui:P(10))
 	end
@@ -775,7 +775,7 @@ function Frame:CreateRow(parent)
 			cell:SetScript("OnEnter", noteEnter)
 			cell:SetScript("OnLeave", tipLeave)
 		elseif col.key == "s1" or col.key == "s2" then
-			cell.icon = ui:Icon(cell, 20)
+			cell.icon = ui:Icon(cell, 18)
 			cell.icon:SetPoint("LEFT", 0, 0)
 			cell.icon:SetScript("OnEnter", gearEnter)
 			cell.icon:SetScript("OnLeave", tipLeave)
@@ -798,10 +798,10 @@ function Frame:CreateRow(parent)
 	row.actions = CreateFrame("Frame", nil, row)
 	row.actions:SetSize(ui:P(ACTIONS), ui:P(20))
 	row.actions:SetPoint("RIGHT", -ui:P(4), 0)
-	row.actions.award = ui:FlatButton(row.actions, "Award", 62, 20, "success")
+	row.actions.award = ui:FlatButton(row.actions, "Award", 58, 18, "success")
 	row.actions.award:SetPoint("RIGHT", row.actions, "RIGHT", 0, 0)
 	row.actions.award:SetScript("OnClick", awardClick)
-	row.actions.vote = ui:FlatButton(row.actions, "Vote", 54, 20)
+	row.actions.vote = ui:FlatButton(row.actions, "Vote", 50, 18)
 	row.actions.vote:SetPoint("RIGHT", row.actions.award, "LEFT", -ui:P(4), 0)
 	row.actions.vote:SetScript("OnClick", voteClick)
 	row.actions:EnableMouse(true)

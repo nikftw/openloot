@@ -3,15 +3,15 @@ local OL = OpenLoot
 OL.RaiderFrame = {}
 local Frame = OL.RaiderFrame
 
-local ROW_HEIGHT = 56
-local ROW_INSET = 6
+local ROW_HEIGHT = 50
+local ROW_INSET = 4
 local CONTROL_H = 20
 
 local ROW_BUTTONS = {
-	{ id = "BIS", text = "BIS", width = 44 },
-	{ id = "UPGRADE", text = "Upgrade", width = 66 },
-	{ id = "OFFSPEC", text = "Offspec", width = 62 },
-	{ id = "PASS", text = "Pass", width = 46 },
+	{ id = "BIS", text = "BIS", width = 40 },
+	{ id = "UPGRADE", text = "Upgrade", width = 60 },
+	{ id = "OFFSPEC", text = "Offspec", width = 56 },
+	{ id = "PASS", text = "Pass", width = 40 },
 }
 
 local BUTTON_TIPS = {
@@ -29,14 +29,14 @@ for index, spec in ipairs(ROW_BUTTONS) do
 	end
 end
 
-local ICON_COLUMN = 52
+local ICON_COLUMN = 44
 -- Both halves of a row, the gap between them, the window's margins and room
 -- for the scroll bar.
-local FULL_WIDTH = CONTROL_WIDTH * 2 + 2 * 6 + 36
-local COMPACT_WIDTH = 2 * 6 + ICON_COLUMN + 4 + CONTROL_WIDTH + ROW_INSET + 10
+local FULL_WIDTH = CONTROL_WIDTH * 2 + 2 * 4 + 24
+local COMPACT_WIDTH = 2 * 4 + ICON_COLUMN + 4 + CONTROL_WIDTH + ROW_INSET + 10
 
 local function rowStride()
-	return OL.UI:Snap(OL.UI:P(ROW_HEIGHT) + OL.UI:P(3))
+	return OL.UI:Snap(OL.UI:P(ROW_HEIGHT) + OL.UI:P(2))
 end
 
 function Frame:Ensure()
@@ -66,19 +66,19 @@ function Frame:Ensure()
 	self.voted:SetTip("Only voted", "Show only items you picked BIS, Upgrade or Offspec on.")
 
 	self.progress = ui:Text(frame.content, "OVERLAY", "GameFontDisableSmall")
-	self.progress:SetPoint("LEFT", self.voted, "RIGHT", ui:P(8), 0)
+	self.progress:SetPoint("LEFT", self.voted, "RIGHT", ui:P(6), 0)
 	self.progress:SetPoint("RIGHT", frame.content, "RIGHT", -ui:P(2), 0)
 	self.progress:SetJustifyH("RIGHT")
 	self.progress:SetWordWrap(false)
 
 	local divider = ui:Separator(frame.content)
-	divider:SetPoint("BOTTOMLEFT", self.layout, "TOPLEFT", 0, ui:P(5))
+	divider:SetPoint("BOTTOMLEFT", self.layout, "TOPLEFT", 0, ui:P(3))
 	divider:SetPoint("RIGHT", frame.content, "RIGHT", 0, 0)
 
 	local scroll = ui:CreateScroll(frame.content)
 	scroll:SetPoint("TOPLEFT", frame.content, "TOPLEFT", 0, 0)
 	scroll:SetPoint("TOPRIGHT", frame.content, "TOPRIGHT", 0, 0)
-	scroll:SetPoint("BOTTOM", self.layout, "TOP", 0, ui:P(10))
+	scroll:SetPoint("BOTTOM", self.layout, "TOP", 0, ui:P(6))
 	self.scroll = scroll
 
 	self.empty = ui:EmptyText(frame.content, "")
@@ -347,15 +347,15 @@ function Frame:CreateRow(parent)
 		end
 	end)
 
-	row.icon = ui:Icon(row.item, 38)
-	row.icon:SetPoint("LEFT", ui:P(10), 0)
+	row.icon = ui:Icon(row.item, 34)
+	row.icon:SetPoint("LEFT", ui:P(7), 0)
 	row.link = ui:Text(row.item, "OVERLAY", "GameFontHighlight", 13)
-	row.link:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", ui:P(8), -ui:P(3))
+	row.link:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", ui:P(6), -ui:P(2))
 	row.link:SetPoint("RIGHT", -ui:P(4), 0)
 	row.link:SetJustifyH("LEFT")
 	row.link:SetWordWrap(false)
 	row.meta = ui:Text(row.item, "OVERLAY", "GameFontDisableSmall")
-	row.meta:SetPoint("TOPLEFT", row.link, "BOTTOMLEFT", 0, -ui:P(5))
+	row.meta:SetPoint("TOPLEFT", row.link, "BOTTOMLEFT", 0, -ui:P(3))
 	row.meta:SetPoint("RIGHT", -ui:P(4), 0)
 	row.meta:SetJustifyH("LEFT")
 	row.meta:SetWordWrap(false)

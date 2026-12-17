@@ -4,7 +4,7 @@ OL.Trade = {}
 local Trade = OL.Trade
 
 local TRADE_W = 340
-local ROW_H = 36
+local ROW_H = 30
 
 local function plainText(value)
 	if value == nil then
@@ -217,7 +217,7 @@ function Trade:Refresh()
 		return
 	end
 	local rowH = OL.UI:P(ROW_H)
-	local stride = OL.UI:Snap(rowH + OL.UI:P(3))
+	local stride = OL.UI:Snap(rowH + OL.UI:P(2))
 	local y = 0
 	for index, entry in ipairs(self.list) do
 		local row = self.rows[index]
@@ -278,24 +278,24 @@ function Trade:CreateRow(parent)
 	row:SetClipsChildren(true)
 	row:SetBackdrop({ bgFile = ui.WHITE })
 	row:SetBackdropColor(ui:Color("row"))
-	row.icon = ui:Icon(row, 26)
-	row.icon:SetPoint("LEFT", ui:P(6), 0)
+	row.icon = ui:Icon(row, 24)
+	row.icon:SetPoint("LEFT", ui:P(4), 0)
 	row.icon:SetScript("OnLeave", function()
 		OL.UI:HideTip()
 	end)
-	row.remove = ui:FlatButton(row, "\195\151", 22, 22, "ghost")
+	row.remove = ui:FlatButton(row, "\195\151", 20, 20, "ghost")
 	ui:Face(row.remove:GetFontString(), 15)
 	row.remove:SetPoint("RIGHT", -ui:P(6), 0)
 	row.remove:SetTip("Remove", "Double-click to drop this item from the list.")
-	row.trade = ui:FlatButton(row, "Trade", 60, 22)
+	row.trade = ui:FlatButton(row, "Trade", 56, 20)
 	row.trade:SetPoint("RIGHT", row.remove, "LEFT", -ui:P(4), 0)
 	row.link = ui:Text(row, "OVERLAY", "GameFontHighlightSmall")
-	row.link:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", ui:P(8), -ui:P(1))
+	row.link:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", ui:P(6), 0)
 	row.link:SetPoint("RIGHT", row.trade, "LEFT", -ui:P(8), 0)
 	row.link:SetJustifyH("LEFT")
 	row.link:SetWordWrap(false)
 	row.winner = ui:Text(row, "OVERLAY", "GameFontHighlightSmall", 11)
-	row.winner:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", ui:P(8), ui:P(1))
+	row.winner:SetPoint("BOTTOMLEFT", row.icon, "BOTTOMRIGHT", ui:P(6), 0)
 	row.winner:SetJustifyH("LEFT")
 	row.winner:SetWordWrap(false)
 	row.dot = ui:Strip(row, "ARTWORK", ui:Color("faint"))
