@@ -247,7 +247,7 @@ function Versions:Refresh()
 		self.rows[index]:Hide()
 	end
 	self.scroll.content:SetHeight(math.max(1, OL.UI:Snap(#roster * rowH)))
-	if not self.frame.collapsed and not self.frame.gripSized then
+	if not self.frame.collapsed then
 		local count = math.max(#roster, 1)
 		local shown = count > 8 and 8.5 or count
 		local height = OL.UI:FitHeight(OL.UI:Snap(rowH * shown))

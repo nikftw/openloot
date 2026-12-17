@@ -12,7 +12,7 @@ Copy the `openloot` folder into `Interface/AddOns`. The folder name stays `openl
 - `/ol h` award history, latest session first, export if needed.
 - `/ol show` show or hide the loot windows of the running session.
 - `/ol minimap` show or hide the minimap button.
-- `/ol config` settings: window size, text size, lock windows, sound and taskbar flash when a session starts, and the minimap button. Window positions are kept per window; drag a window's bottom-right corner to resize it.
+- `/ol config` settings: window size, text size, lock windows, sound and taskbar flash when a session starts, and the minimap button. Window positions are kept per window. Windows size themselves to fit and can't be resized by dragging; the window size setting scales them all.
 
 The minimap button: click shows or hides the loot windows, shift-click opens the history, right-click the settings, drag moves it around the minimap.
 

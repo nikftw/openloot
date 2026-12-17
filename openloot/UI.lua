@@ -770,10 +770,7 @@ local function rememberPlace(frame)
 	OL.db.frames[frame.placeKey] = {
 		x = UI:Snap(left - parentLeft),
 		y = UI:Snap(top - parentTop),
-		w = UI:Snap(frame.layoutWidth or frame:GetWidth()),
-		h = UI:Snap(frame:GetHeight()),
 		a = frame.alphaValue or 1,
-		s = frame.gripSized and true or nil,
 	}
 end
 
@@ -799,11 +796,6 @@ local function placeWindow(frame)
 	end
 	frame:ClearAllPoints()
 	frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", UI:Snap(x), UI:Snap(y))
-	if saved and saved.w and saved.h and saved.w > 40 and saved.h > 24 then
-		frame:SetSize(UI:Snap(saved.w), UI:Snap(saved.h))
-		frame.userSized = true
-		frame.gripSized = saved.s and true or false
-	end
 	if frame.ApplyAlpha then
 		frame:ApplyAlpha((saved and saved.a) or 1)
 	end
@@ -830,34 +822,6 @@ local function raiseWindow(frame)
 	lift(frame.titleBar, 2)
 	lift(frame.closeButton, 4)
 	lift(frame.alphaSlider, 4)
-	if frame.grip then
-		frame.grip:SetFrameStrata(strata)
-		frame.grip:SetFrameLevel(level + 80)
-	end
-end
-
--- The resize grip sits in every window's bottom-right corner, faint until
--- hovered. Locked windows have none.
-function UI:SyncGrip(frame)
-	if not frame or not frame.grip then
-		return
-	end
-	frame.grip:SetShown(frame:IsShown() and not frame.collapsed and not frame.noGrip and not self:Locked())
-end
-
-function UI:SyncAllGrips()
-	for _, frame in ipairs(self.windows or {}) do
-		self:SyncGrip(frame)
-	end
-end
-
--- /ol resize from older versions: the grips are always there now.
-function UI:ToggleResize()
-	if self:Locked() then
-		OL:Print("Windows are locked. Unlock them in /ol config to move or resize them.")
-	else
-		OL:Print("Drag the bottom-right corner of any OpenLoot window to resize it.")
-	end
 end
 
 local function scaleChrome(frame, scale)
@@ -924,15 +888,10 @@ function UI:CreateWindow(title, width, height, placeKey)
 	frame:HookScript("OnShow", function(self)
 		UI.pixel = nil
 		chrome(self, true)
-		UI:SyncGrip(self)
 		raiseWindow(self)
 	end)
 	frame:HookScript("OnHide", function(self)
 		chrome(self, false)
-		if self.grip then
-			self.grip:Hide()
-		end
-		self.sizing = false
 	end)
 	frame.expandedHeight = height
 
@@ -1094,110 +1053,6 @@ function UI:CreateWindow(title, width, height, placeKey)
 	titleText:SetJustifyH("LEFT")
 	titleText:SetWordWrap(false)
 
-	local px = UI:Pixel()
-	local grip = CreateFrame("Button", nil, frame)
-	grip:SetFrameStrata("DIALOG")
-	grip:SetFrameLevel(400)
-	grip:SetSize(14 * px, 12 * px)
-	grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -px, px)
-	local gripLines = {}
-	local function paintGrip(hot)
-		for _, tex in ipairs(gripLines) do
-			if hot then
-				tex:SetVertexColor(UI:Color("accent"))
-			else
-				tex:SetVertexColor(UI.C.muted[1], UI.C.muted[2], UI.C.muted[3], 0.35)
-			end
-		end
-	end
-	local function gripLine(length, up)
-		local tex = grip:CreateTexture(nil, "OVERLAY")
-		tex:SetTexture(UI.WHITE)
-		tex:SetSize(length * px, px)
-		tex:SetPoint("BOTTOMRIGHT", grip, "BOTTOMRIGHT", -2 * px, up * px)
-		gripLines[#gripLines + 1] = tex
-	end
-	gripLine(9, 2)
-	gripLine(6, 4)
-	gripLine(3, 6)
-	paintGrip(false)
-	grip:SetScript("OnEnter", function(self)
-		paintGrip(true)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		GameTooltip:AddLine("Drag to resize", 1, 1, 1)
-		GameTooltip:Show()
-	end)
-	grip:SetScript("OnLeave", function(self)
-		if not frame.sizing then
-			paintGrip(false)
-		end
-		if GameTooltip:IsOwned(self) then
-			GameTooltip:Hide()
-		end
-	end)
-	grip.Paint = paintGrip
-	grip:Hide()
-	frame.grip = grip
-	frame.minW = width * 0.6
-	frame.minH = math.max(48, height * 0.5)
-	frame.maxW = 1400
-	frame.maxH = 1000
-	local function finishSizing(target)
-		if not target.sizing then
-			return
-		end
-		target.sizing = false
-		if target.grip then
-			target.grip:SetScript("OnUpdate", nil)
-		end
-		target:StopMovingOrSizing()
-		target.userSized = true
-		target.gripSized = true
-		target.expandedHeight = target:GetHeight()
-		pinTop(target)
-		if target.grip and target.grip.Paint and not target.grip:IsMouseOver() then
-			target.grip.Paint(false)
-		end
-	end
-	grip:SetScript("OnMouseDown", function(_, button)
-		if button ~= "LeftButton" then
-			return
-		end
-		local cursorX, cursorY = GetCursorPosition()
-		local scale = frame:GetEffectiveScale()
-		frame.sizing = true
-		frame.sizeX = cursorX / scale
-		frame.sizeY = cursorY / scale
-		frame.sizeW = frame:GetWidth()
-		frame.sizeH = frame:GetHeight()
-		grip:SetScript("OnUpdate", grip.WatchSize)
-	end)
-	function grip.WatchSize()
-		if not frame.sizing then
-			grip:SetScript("OnUpdate", nil)
-			return
-		end
-		if not IsMouseButtonDown("LeftButton") then
-			finishSizing(frame)
-			return
-		end
-		local cursorX, cursorY = GetCursorPosition()
-		local scale = frame:GetEffectiveScale()
-		local nextW = frame.sizeW + (cursorX / scale - frame.sizeX)
-		local nextH = frame.sizeH + (frame.sizeY - cursorY / scale)
-		if nextW < frame.minW then
-			nextW = frame.minW
-		elseif nextW > frame.maxW then
-			nextW = frame.maxW
-		end
-		if nextH < frame.minH then
-			nextH = frame.minH
-		elseif nextH > frame.maxH then
-			nextH = frame.maxH
-		end
-		frame:SetSize(UI:Snap(nextW), UI:Snap(nextH))
-	end
-
 	local content = CreateFrame("Frame", nil, frame)
 	local pad = UI:Pad()
 	content:SetPoint("TOPLEFT", pad, -UI:Snap(titleBar:GetHeight() + pad))
@@ -1211,13 +1066,11 @@ function UI:CreateWindow(title, width, height, placeKey)
 			self.collapsed = false
 			self.content:Show()
 			self:SetHeight(self.expandedHeight)
-			UI:SyncGrip(self)
 		else
 			self.collapsed = true
 			self.expandedHeight = self:GetHeight()
 			self.content:Hide()
 			self:SetHeight(self.titleBar:GetHeight())
-			UI:SyncGrip(self)
 		end
 	end
 
@@ -1243,7 +1096,6 @@ local PROMPT_BUTTON_H = 20
 local function showPrompt(title, body, buttons)
 	if not prompt then
 		prompt = UI:CreateWindow("OpenLoot", PROMPT_WIDTH, 96, "OpenLoot Prompt")
-		prompt.noGrip = true
 		prompt:SetFrameStrata("FULLSCREEN_DIALOG")
 		prompt.titleBar:SetFrameStrata("FULLSCREEN_DIALOG")
 		prompt.closeButton:SetFrameStrata("FULLSCREEN_DIALOG")

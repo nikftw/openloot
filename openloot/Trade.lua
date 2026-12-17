@@ -122,9 +122,7 @@ function Trade:Show()
 		return
 	end
 	self:Ensure()
-	if not self.frame.userSized then
-		self.frame:SetWidth(OL.UI:Snap(TRADE_W))
-	end
+	self.frame:SetWidth(OL.UI:Snap(TRADE_W))
 	self.frame:Show()
 	self:WatchRange(true)
 	self:Refresh()
@@ -257,14 +255,12 @@ function Trade:Refresh()
 		self.rows[index]:Hide()
 	end
 	self.scroll.content:SetHeight(math.max(1, y))
-	if not self.frame.collapsed and not self.frame.gripSized then
+	if not self.frame.collapsed then
 		local contentH = 4 * stride + rowH * 0.5
 		local height = OL.UI:FitHeight(contentH)
 		self.frame:SetHeight(height)
 		self.frame.expandedHeight = height
-		if not self.frame.userSized then
-			self.frame:SetWidth(OL.UI:Snap(TRADE_W))
-		end
+		self.frame:SetWidth(OL.UI:Snap(TRADE_W))
 	end
 	if #self.list == 0 then
 		self.frame:Hide()

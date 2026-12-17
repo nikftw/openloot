@@ -2,7 +2,7 @@
 ## Title: OpenLoot
 ## Notes: Loot council for raid sessions
 ## Author: OpenLoot
-## Version: 0.8.4
+## Version: 0.9.0
 ## SavedVariables: OpenLootDB
 ## AllowLoadGameType: standard, camelot
 ## Category-enUS: Loot

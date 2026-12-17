@@ -341,8 +341,6 @@ function OL:Slash(message)
 		self.Trade:Show()
 	elseif cmd == "v" or cmd == "version" then
 		self.Versions:Toggle()
-	elseif cmd == "resize" then
-		self.UI:ToggleResize()
 	elseif cmd == "config" or cmd == "settings" or cmd == "options" then
 		self.Settings:Toggle()
 	elseif cmd == "show" or cmd == "loot" then

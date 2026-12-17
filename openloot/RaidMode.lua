@@ -226,8 +226,10 @@ function Raid:IsLeader(sender)
 	return leader ~= nil and OL:ShortName(sender) == OL:ShortName(leader)
 end
 
+-- The raid leader can run OpenLoot and start sessions, whatever their guild
+-- rank: no officer rank or council check.
 function Raid:CanLead()
-	return UnitIsGroupLeader("player") and OL.Council:IsLocalCouncil()
+	return UnitIsGroupLeader("player") and IsInRaid() and true or false
 end
 
 -- T  the leader's loot state: "1" and the mule (empty for none). target

@@ -198,7 +198,6 @@ function Settings:Ensure()
 	end
 	local ui = OL.UI
 	local frame = ui:CreateWindow("OpenLoot Settings", WIDTH, 420)
-	frame.noGrip = true
 	self.frame = frame
 	local content = frame.content
 	local inner = ui:P(8)
@@ -288,9 +287,8 @@ function Settings:Ensure()
 
 	self.locked = ui:Check(content, "Lock windows in place", function(on)
 		self:Set("locked", on)
-		ui:SyncAllGrips()
 	end)
-	self.locked.tipBody = "Windows can't be moved or resized while locked."
+	self.locked.tipBody = "Windows can't be dragged while locked."
 	self.locked:SetPoint("TOPLEFT", inner, -y)
 	self.locked:SetPoint("RIGHT", -inner, 0)
 	y = y + ui:P(32)

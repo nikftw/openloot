@@ -128,12 +128,10 @@ function Frame:Ensure()
 	end
 	local ui = OL.UI
 	local frame = ui:CreateWindow("OpenLoot Council", 800, 430)
-	if not frame.gripSized then
-		-- Tall enough for one full column of item icons.
-		local height = ui:FitHeight(ICONS_PER_COLUMN * iconStep() - 3 * ui:Pixel())
-		frame:SetHeight(height)
-		frame.expandedHeight = height
-	end
+	-- Tall enough for one full column of item icons.
+	local height = ui:FitHeight(ICONS_PER_COLUMN * iconStep() - 3 * ui:Pixel())
+	frame:SetHeight(height)
+	frame.expandedHeight = height
 	frame.CloseAction = function()
 		if OL.Demo:IsOn() then
 			OL.Demo:Stop()
@@ -563,9 +561,11 @@ function Frame:CreateIcon()
 	button.band = band
 	button.count = ui:Text(button, "OVERLAY", "GameFontHighlightSmall", 9)
 	button.count:SetDrawLayer("OVERLAY", 2)
-	button.count:SetPoint("BOTTOMLEFT", band, "BOTTOMLEFT", ui:P(1), 0)
-	button.count:SetPoint("TOPRIGHT", band, "TOPRIGHT", -ui:P(1), 0)
+	-- One centre point in the band, so the count sits in its middle.
+	button.count:SetPoint("CENTER", band, "CENTER", 0, 0)
+	button.count:SetWidth(ui:P(ICON_SIZE - 2))
 	button.count:SetJustifyH("CENTER")
+	button.count:SetJustifyV("MIDDLE")
 	button.count:SetWordWrap(false)
 	function button:Paint(selected, done, complete, item)
 		self.selectedState = selected
