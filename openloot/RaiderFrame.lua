@@ -29,7 +29,7 @@ for index, spec in ipairs(ROW_BUTTONS) do
 	end
 end
 
-local ICON_COLUMN = 44
+local ICON_COLUMN = 50
 -- Both halves of a row, the gap between them, the window's margins and room
 -- for the scroll bar.
 local FULL_WIDTH = CONTROL_WIDTH * 2 + 2 * 4 + 24
@@ -326,12 +326,6 @@ function Frame:CreateRow(parent)
 	row:SetBackdropColor(ui:Color("row"))
 	row:SetClipsChildren(false)
 
-	-- The item's quality, as a strip down the row's left edge.
-	row.stripe = ui:Strip(row, "ARTWORK", 0.5, 0.5, 0.5, 1)
-	row.stripe:SetPoint("TOPLEFT", 0, 0)
-	row.stripe:SetPoint("BOTTOMLEFT", 0, 0)
-	row.stripe:SetWidth(ui:P(3))
-
 	row.item = CreateFrame("Frame", nil, row)
 	row.item:SetPoint("TOPLEFT", 0, 0)
 	row.item:SetPoint("BOTTOMLEFT", 0, 0)
@@ -347,8 +341,9 @@ function Frame:CreateRow(parent)
 		end
 	end)
 
-	row.icon = ui:Icon(row.item, 34)
-	row.icon:SetPoint("LEFT", ui:P(7), 0)
+	-- The icon fills the row, a few pixels short of its top and bottom.
+	row.icon = ui:Icon(row.item, ROW_HEIGHT - 8)
+	row.icon:SetPoint("LEFT", ui:P(4), 0)
 	row.link = ui:Text(row.item, "OVERLAY", "GameFontHighlight", 13)
 	row.link:SetPoint("TOPLEFT", row.icon, "TOPRIGHT", ui:P(6), -ui:P(2))
 	row.link:SetPoint("RIGHT", -ui:P(4), 0)
@@ -469,12 +464,6 @@ function Frame:FillRow(row, index, item, position)
 	row.linkText = item.link
 	row.icon:SetIcon(item.texture)
 	row.icon:SetQuality(item.link)
-	local red, green, blue = ui:QualityColor(item.link)
-	if red then
-		row.stripe:SetVertexColor(red, green, blue, 1)
-	else
-		row.stripe:SetVertexColor(ui:Color("border"))
-	end
 	row:SetBackdropColor(unpack(ui:Zebra(position or 1)))
 	row.compact = self.compact
 	row.link:SetShown(not self.compact)
