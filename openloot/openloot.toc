@@ -20,5 +20,4 @@ CouncilFrame.lua
 History.lua
 Trade.lua
 Version.lua
-Settings.lua
 Demo.lua

@@ -85,36 +85,13 @@ function UI:QualityColor(link)
 	return tonumber(red, 16) / 255, tonumber(green, 16) / 255, tonumber(blue, 16) / 255
 end
 
--- Settings the windows read. They live in OL.db.settings (see Settings.lua).
-function UI:Setting(key, fallback)
-	local settings = OL.db and OL.db.settings
-	local value = settings and settings[key]
-	if value == nil then
-		return fallback
-	end
-	return value
-end
-
--- Every OpenLoot window is scaled by this, on top of the game's UI scale.
-function UI:WindowScale()
-	local scale = tonumber(self:Setting("scale", 1)) or 1
-	if scale < 0.6 or scale > 1.6 then
-		return 1
-	end
-	return scale
-end
-
-function UI:Locked()
-	return self:Setting("locked", false) and true or false
-end
-
 -- One screen pixel, in the units an OpenLoot window is laid out in.
 function UI:Pixel()
 	if self.pixel then
 		return self.pixel
 	end
 	local _, height = GetPhysicalScreenSize()
-	local scale = UIParent:GetEffectiveScale() * self:WindowScale()
+	local scale = UIParent:GetEffectiveScale()
 	if not height or height == 0 or not scale or scale == 0 then
 		return 1
 	end
@@ -149,14 +126,9 @@ function UI:Face(widget, size, flags)
 	if not widget or not widget.SetFont then
 		return widget
 	end
-	local delta = tonumber(self:Setting("fontSize", self.FONT_SIZE)) or self.FONT_SIZE
-	delta = math.max(-2, math.min(4, delta - self.FONT_SIZE))
-	pcall(widget.SetFont, widget, self.FONT, (size or self.FONT_SIZE) + delta, flags or "")
+	pcall(widget.SetFont, widget, self.FONT, size or self.FONT_SIZE, flags or "")
 	if widget.SetShadowOffset then
 		pcall(widget.SetShadowOffset, widget, 0, 0)
-	end
-	if widget.SetShadowColor then
-		pcall(widget.SetShadowColor, widget, 0, 0, 0, 0.6)
 	end
 	return widget
 end
@@ -824,33 +796,6 @@ local function raiseWindow(frame)
 	lift(frame.alphaSlider, 4)
 end
 
-local function scaleChrome(frame, scale)
-	for _, widget in ipairs({ frame, frame.titleBar, frame.closeButton, frame.alphaSlider }) do
-		if widget then
-			widget:SetScale(scale)
-		end
-	end
-end
-
--- A new window scale for every window, keeping each one's top-left corner
--- where it is on screen. Lines stay sharpest after a /reload.
-function UI:ApplyScale()
-	local scale = self:WindowScale()
-	self.pixel = nil
-	for _, frame in ipairs(self.windows or {}) do
-		local before = frame:GetEffectiveScale()
-		local left, top = frame:GetLeft(), frame:GetTop()
-		scaleChrome(frame, scale)
-		if left and top then
-			local ratio = before / frame:GetEffectiveScale()
-			local parentLeft, parentTop = parentCorner(frame)
-			frame:ClearAllPoints()
-			frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", UI:Snap(left * ratio - parentLeft), UI:Snap(top * ratio - parentTop))
-			rememberPlace(frame)
-		end
-	end
-end
-
 -- "OpenLoot Council" reads as the accent-blue name and a lighter part after.
 function UI:TitleMarkup(title)
 	title = tostring(title or "")
@@ -936,7 +881,7 @@ function UI:CreateWindow(title, width, height, placeKey)
 			return
 		end
 		local x, y = GetCursorPosition()
-		if self.downX and not UI:Locked() and (math.abs(x - self.downX) > 4 or math.abs(y - self.downY) > 4) then
+		if self.downX and (math.abs(x - self.downX) > 4 or math.abs(y - self.downY) > 4) then
 			self.moved = true
 			frame:StartMoving()
 		end
@@ -1076,7 +1021,6 @@ function UI:CreateWindow(title, width, height, placeKey)
 
 	UI.windows = UI.windows or {}
 	UI.windows[#UI.windows + 1] = frame
-	scaleChrome(frame, UI:WindowScale())
 	placeWindow(frame)
 	frame:Hide()
 	return frame

@@ -861,9 +861,6 @@ function Session:TakeBody(sender, fields)
 	end
 	self:Bind()
 	self:ShowUI()
-	if fresh then
-		OL.Settings:NotifySession(#items)
-	end
 end
 
 local handlers = {}

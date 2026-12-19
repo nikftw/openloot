@@ -198,7 +198,6 @@ function Demo:Start()
 	OL.Session:Bind()
 	OL.CouncilFrame.selected = 1
 	OL.Session:ShowUI()
-	OL.Settings:NotifySession(nil)
 
 	self:QueueResponses(items)
 	OL:Print("Demo on: " .. #RAIDERS .. " sample raiders are answering " .. #items .. " items. Respond in the loot window, then vote, award and reassign in the council window. Nothing is sent to anyone. /ol demo off, or close the council window, to end it.")

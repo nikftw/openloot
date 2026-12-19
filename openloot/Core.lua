@@ -19,21 +19,6 @@ OL.Demo = {
 		OL:Print("The demo is not loaded yet: fully quit and restart WoW (a /reload is not enough for a new addon file).")
 	end,
 }
--- Settings.lua replaces this, for the same reason: a /reload after updating
--- does not load the new file, and OpenLoot must keep working until a restart.
-OL.Settings = {
-	Init = function() end,
-	NotifySession = function() end,
-	Toggle = function()
-		OL:Print("Settings need a full restart of WoW after this update (a /reload is not enough).")
-	end,
-	ToggleLootWindows = function()
-		OL.Session:ShowUI()
-	end,
-	ToggleMinimap = function()
-		OL.Settings.Toggle()
-	end,
-}
 local events
 local listening = {}
 
@@ -58,16 +43,6 @@ local defaults = {
 	passTouch = nil,
 	looted = {},
 	frames = {},
-	-- What /ol config changes. See Settings.lua.
-	settings = {
-		scale = 1,
-		fontSize = 12,
-		locked = false,
-		sound = true,
-		flash = true,
-		minimap = true,
-		minimapAngle = 200,
-	},
 }
 
 local function copyDefaults(dst, src)
@@ -326,6 +301,9 @@ end
 function OL:InitDB()
 	OpenLootDB = copyDefaults(OpenLootDB, defaults)
 	self.db = OpenLootDB
+	-- 0.9.0 kept settings (window scale, text size, minimap button) that
+	-- OpenLoot no longer has.
+	self.db.settings = nil
 end
 
 function OL:Slash(message)
@@ -341,12 +319,8 @@ function OL:Slash(message)
 		self.Trade:Show()
 	elseif cmd == "v" or cmd == "version" then
 		self.Versions:Toggle()
-	elseif cmd == "config" or cmd == "settings" or cmd == "options" then
-		self.Settings:Toggle()
 	elseif cmd == "show" or cmd == "loot" then
-		self.Settings:ToggleLootWindows()
-	elseif cmd == "minimap" then
-		self.Settings:ToggleMinimap()
+		self:ToggleLootWindows()
 	elseif cmd == "mule" then
 		local name = message:match("^%S+%s+(.+)$")
 		self.RaidMode:SetMule(name)
@@ -362,9 +336,25 @@ local HELP = {
 	{ "trade", "Items in your bags awarded to someone else" },
 	{ "h", "Award history: search, by player, CSV export" },
 	{ "v", "Who has which OpenLoot version" },
-	{ "config", "Settings: size, text, lock, sound, minimap" },
-	{ "minimap", "Show or hide the minimap button" },
 }
+
+-- /ol show: hide the session's windows, or bring them back.
+function OL:ToggleLootWindows()
+	local session = self.Session
+	if not session:IsActive() then
+		self:Print("No loot session running.")
+		return
+	end
+	local raider = self.RaiderFrame.frame and self.RaiderFrame.frame:IsShown()
+	local council = self.CouncilFrame.frame and self.CouncilFrame.frame:IsShown()
+	if raider or council then
+		self.RaiderFrame:Hide()
+		self.CouncilFrame:Hide()
+	else
+		session:OpenSessionWindows()
+		session:ShowUI()
+	end
+end
 
 function OL:Help()
 	self:Print("Commands (/ol or /openloot):")
@@ -395,7 +385,6 @@ function handlers.ADDON_LOADED(name)
 	OL.History:Init()
 	OL.Trade:Init()
 	OL.Versions:Init()
-	OL.Settings:Init()
 	OL.ready = true
 	OL:Listen("ADDON_LOADED", false)
 end
