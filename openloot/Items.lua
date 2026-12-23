@@ -110,6 +110,18 @@ function Items:Pack(link)
 	return itemString and (itemString:gsub(":+$", "")) or ""
 end
 
+-- The same item, random suffix included. The rest of a link (the viewer's
+-- level and so on) differs from one client to the next.
+function Items:SameItem(left, right)
+	local function key(link)
+		local packed = self:Pack(link)
+		local id = packed:match("^%d+")
+		return id and id .. ":" .. (packed:match("^%d+:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:([%-%d]+)") or "0")
+	end
+	local wanted = key(left)
+	return wanted ~= nil and wanted == key(right)
+end
+
 function Items:Unpack(packed)
 	if not packed or packed == "" then
 		return nil
@@ -501,6 +513,7 @@ end
 -- Items already awarded and waiting to be traded are not offered again.
 local function owedGuids()
 	local owed = {}
+	OL.Trade:LocateAll()
 	for _, entry in ipairs(OL.db.trades or {}) do
 		if type(entry.guid) == "string" and entry.guid ~= "" then
 			owed[entry.guid] = true
@@ -642,7 +655,7 @@ function Items:FindTradeSlot(entry, reserved)
 			return entry.bag, entry.slot
 		end
 	end
-	local linkBag, linkSlot
+	local linkBag, linkSlot, sameBag, sameSlot
 	for bag = 0, NUM_BAG_SLOTS do
 		for slot = 1, C_Container.GetContainerNumSlots(bag) do
 			if free(bag, slot) then
@@ -650,13 +663,20 @@ function Items:FindTradeSlot(entry, reserved)
 					return bag, slot
 				end
 				local info = C_Container.GetContainerItemInfo(bag, slot)
-				if not linkBag and info and info.hyperlink == entry.link then
-					linkBag, linkSlot = bag, slot
+				-- By link, or the same item with another client's link (one
+				-- handed over in a trade). Never a copy bound for good.
+				if not linkBag and info and self:SameItem(info.hyperlink, entry.link)
+					and (not C_Item.IsBound(ItemLocation:CreateFromBagAndSlot(bag, slot)) or self:IsTradeable(bag, slot)) then
+					if info.hyperlink == entry.link then
+						linkBag, linkSlot = bag, slot
+					elseif not sameBag then
+						sameBag, sameSlot = bag, slot
+					end
 				end
 			end
 		end
 	end
-	return linkBag, linkSlot
+	return linkBag or sameBag, linkSlot or sameSlot
 end
 
 function Items:CleanNote(text)

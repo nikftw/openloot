@@ -40,6 +40,7 @@ function Trade:Init()
 	self.partner = nil
 	self.lastTarget = nil
 	self.accepted = {}
+	self.received = {}
 	self.rows = {}
 	self:SyncListen()
 end
@@ -52,8 +53,10 @@ function Trade:WatchInfo(on)
 	OL:Listen("UI_INFO_MESSAGE", on)
 end
 
+-- Trade events only while something is owed, or a session is running and its
+-- loot could be handed to this player.
 function Trade:SyncListen()
-	local watch = self.list and #self.list > 0 or false
+	local watch = self.list and #self.list > 0 or (OL.Session:IsActive() and not OL.Demo:IsOn()) or false
 	OL:Listen("TRADE_SHOW", watch)
 	OL:Listen("TRADE_CLOSED", watch)
 	OL:Listen("TRADE_ACCEPT_UPDATE", watch)
@@ -103,8 +106,44 @@ function Trade:Add(item, winner, sessionId, index)
 	entry.bag = held and held.bag
 	entry.slot = held and held.slot
 	entry.guid = held and held.guid
+	self:Locate(entry)
 	self:Save()
 	self:Show()
+end
+
+-- Find an item that is not from this character's own scan, such as one
+-- traded to them, skipping any that another entry is already for.
+function Trade:Locate(entry)
+	if entry.guid then
+		return
+	end
+	local taken, reserved = {}, {}
+	for _, other in ipairs(self.list) do
+		if other.guid then
+			taken[other.guid] = true
+		end
+	end
+	while true do
+		local bag, slot = OL.Items:FindTradeSlot(entry, reserved)
+		if not bag then
+			return
+		end
+		local ok, guid = pcall(C_Item.GetItemGUID, ItemLocation:CreateFromBagAndSlot(bag, slot))
+		if not ok or type(guid) ~= "string" or guid == "" then
+			return
+		end
+		if not taken[guid] then
+			entry.bag, entry.slot, entry.guid = bag, slot, guid
+			return
+		end
+		reserved[bag .. ":" .. slot] = true
+	end
+end
+
+function Trade:LocateAll()
+	for _, entry in ipairs(self.list or {}) do
+		self:Locate(entry)
+	end
 end
 
 function Trade:ShowIfPending()
@@ -383,6 +422,7 @@ function Trade:OnTradeClosed()
 	self.infoTimer = C_Timer.NewTimer(1, function()
 		self.infoTimer = nil
 		self.accepted = {}
+		self.received = {}
 		self:WatchInfo(false)
 	end)
 end
@@ -413,7 +453,9 @@ end
 
 function Trade:OnTradeShow()
 	self.trading = true
+	self.partner = nil
 	self.accepted = {}
+	self.received = {}
 	self:WatchInfo(true)
 	local recent = self.lastTarget
 	if not self.lastTargetAt or GetTime() - self.lastTargetAt > 5 then
@@ -479,15 +521,21 @@ function Trade:Place(entries)
 	end
 end
 
-function Trade:OnAccept()
-	self.accepted = {}
-	local maxSlots = 6
-	for index = 1, maxSlots do
-		local ok, link = pcall(GetTradePlayerItemLink, index)
+local function tradeLinks(read)
+	local links = {}
+	for index = 1, 6 do
+		local ok, link = pcall(read, index)
 		if ok and plainText(link) then
-			self.accepted[#self.accepted + 1] = link
+			links[#links + 1] = link
 		end
 	end
+	return links
+end
+
+function Trade:OnAccept()
+	self.partner = self.partner or self:FrameTarget()
+	self.accepted = tradeLinks(GetTradePlayerItemLink)
+	self.received = tradeLinks(GetTradeTargetItemLink)
 end
 
 function Trade:OnInfo(errorType, message)
@@ -496,6 +544,8 @@ function Trade:OnInfo(errorType, message)
 	end
 	local partner = self.partner and OL:ShortName(self.partner) or nil
 	local removed = false
+	-- Handing the leader loot to give out is not a mistake.
+	local handover = partner and OL.Session:IsActive() and OL.RaidMode:IsLeader(partner)
 	for _, link in ipairs(self.accepted) do
 		local matchIndex
 		local wrong
@@ -512,7 +562,7 @@ function Trade:OnInfo(errorType, message)
 		if matchIndex then
 			table.remove(self.list, matchIndex)
 			removed = true
-		elseif wrong then
+		elseif wrong and not handover then
 			local other = partner and OL:ShortName(partner) or "someone else"
 			OL:Print(wrong.link .. " was traded to " .. other .. " instead of " .. OL:ShortName(wrong.winner) .. ".")
 		end
@@ -521,5 +571,8 @@ function Trade:OnInfo(errorType, message)
 		self:Save()
 		self:Refresh()
 	end
+	local received = self.received
 	self.accepted = {}
+	self.received = {}
+	OL.Session:Received(partner, received)
 end

@@ -24,6 +24,8 @@ local SCAN_WAIT = 5
 --      The award tail is the council votes for the winner, the winner's two
 --      equipped items (packed) and their note.
 --   U  reopen a settled item (a reassign sends U, then A): id, index
+--   H  the sender now holds this item (it was traded to them): id, index.
+--      In a leader's catch-up the holder's name follows.
 --   E  session over: id
 --   Y  (whisper) the session this client asked about is over
 --   Q  ask the leader to catch this client up: the session id this client
@@ -180,6 +182,7 @@ function Session:Bind()
 	if self.active then
 		OL.db.session = self.active
 	end
+	OL.Trade:SyncListen()
 end
 
 function Session:OpenSessionWindows()
@@ -230,6 +233,7 @@ function Session:Clear()
 	self.active = nil
 	OL.db.session = nil
 	OL.db.scan = nil
+	OL.Trade:SyncListen()
 	OL.RaiderFrame:Hide()
 	OL.CouncilFrame:Hide()
 end
@@ -561,6 +565,67 @@ function Session:Reopen(id, index)
 	return true
 end
 
+-- An item changed hands. The trade owed for it moves along: the old holder
+-- drops it, and the new holder gets it if the item is already awarded.
+function Session:MoveHolder(id, index, holder)
+	local item = self:Item(id, index)
+	holder = OL:ShortName(holder)
+	if not item or holder == "" or OL:ShortName(item.holder) == holder then
+		return
+	end
+	id = self.active.id
+	item.holder = holder
+	item.moved = true
+	-- ref pointed into the old holder's bag scan.
+	item.ref = nil
+	OL.Trade:Unaward(id, index)
+	if item.awardedTo then
+		OL.Trade:Add(item, item.awardedTo, id, index)
+	end
+end
+
+-- Which session item a received link is, when several are the same item:
+-- one the trade partner held, then one awarded to this player, then an open
+-- one, then one awarded to somebody else.
+local function receivedScore(item, partner)
+	local score = 0
+	if OL:ShortName(item.holder) == partner then
+		score = 10
+	end
+	if item.awardedTo == me() then
+		return score + 4
+	elseif not item.awardedTo and not item.closed then
+		return score + 3
+	elseif item.awardedTo and item.awardedTo ~= OL:ShortName(item.holder) then
+		return score + 2
+	end
+	return score + 1
+end
+
+-- A trade completed and these links came to this player: they hold those
+-- session items now. Everyone is told, so the trades owed follow the items.
+function Session:Received(partner, links)
+	if not self.active or OL.Demo:IsOn() then
+		return
+	end
+	partner = OL:ShortName(partner)
+	for _, link in ipairs(links) do
+		local best, bestScore
+		for index, item in ipairs(self.active.items) do
+			if OL:ShortName(item.holder) ~= me() and OL.Items:SameItem(item.link, link) then
+				local score = receivedScore(item, partner)
+				if not best or score > bestScore then
+					best, bestScore = index, score
+				end
+			end
+		end
+		if best then
+			self:MoveHolder(self.active.id, best, me())
+			send("H", tag(self.active.id), best)
+		end
+	end
+end
+
 -- What a settled item went to, for the catch-up digest: "0" when open.
 local function settledAs(item)
 	if item.awardedTo then
@@ -750,6 +815,9 @@ function Session:Answer(sender, f)
 		elseif not same and item.votes[who] then
 			self:SendVotes(sender, index, item, who)
 		end
+		if same and item.moved then
+			sendTo(sender, "H", tag(self.active.id), index, item.holder)
+		end
 		-- An older client sends "1" for any settled item; it just gets the mark.
 		local settled = settledAs(item)
 		if same and f[base + 2] ~= settled then
@@ -790,6 +858,7 @@ function Session:Restore()
 		end
 		self:Prepare(item)
 	end
+	OL.Trade:SyncListen()
 	return true
 end
 
@@ -987,6 +1056,14 @@ function handlers.U(self, _, f)
 	self:Reopen(f[1], tonumber(f[2]))
 end
 
+function handlers.H(self, sender, f)
+	local holder = textOrNil(f[3])
+	if holder and not OL.RaidMode:IsLeader(sender) then
+		return
+	end
+	self:MoveHolder(f[1], tonumber(f[2]), holder or sender)
+end
+
 function handlers.E(self, sender, f)
 	local id = f[1]
 	local owner = self.active and self.active.owner
@@ -1004,4 +1081,4 @@ function Session:OnComm(sender, op, fields)
 	handlers[op](self, sender, fields)
 end
 
-OL.Comms:Route(Session, "q", "x", "X", "Q", "Y", "S", "V", "K", "B", "L", "A", "C", "M", "U", "E")
+OL.Comms:Route(Session, "q", "x", "X", "Q", "Y", "S", "V", "K", "B", "L", "A", "C", "M", "U", "H", "E")
