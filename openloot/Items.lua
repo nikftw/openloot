@@ -35,6 +35,8 @@ local SLOT_FALLBACK = {
 	INVTYPE_SHIELD = "Off Hand",
 	INVTYPE_RANGED = "Ranged",
 	INVTYPE_RANGEDRIGHT = "Ranged",
+	INVTYPE_THROWN = "Thrown",
+	INVTYPE_RELIC = "Relic",
 }
 
 local ALWAYS_VISIBLE = {
@@ -65,9 +67,11 @@ local SLOT_MAP = {
 	INVTYPE_WEAPONOFFHAND = { 17 },
 	INVTYPE_HOLDABLE = { 17 },
 	INVTYPE_SHIELD = { 17 },
-	INVTYPE_RANGED = { 16 },
-	INVTYPE_RANGEDRIGHT = { 16 },
-	INVTYPE_THROWN = { 16 },
+	-- WoW Forever has a ranged slot of its own, beside the two hands.
+	INVTYPE_RANGED = { 18 },
+	INVTYPE_RANGEDRIGHT = { 18 },
+	INVTYPE_THROWN = { 18 },
+	INVTYPE_RELIC = { 18 },
 }
 
 local ARMOR_SUBCLASS = {
@@ -555,6 +559,14 @@ function Items:Equipped(equipLoc)
 	end
 	local first = GetInventoryItemLink("player", slots[1])
 	local second = slots[2] and GetInventoryItemLink("player", slots[2]) or nil
+	-- A one-hander takes the place of an off-hand weapon, never of a shield
+	-- or a held item.
+	if second and equipLoc == "INVTYPE_WEAPON" and select(6, C_Item.GetItemInfoInstant(second)) ~= WEAPON then
+		second = nil
+	end
+	if not first then
+		first, second = second, nil
+	end
 	return first, second
 end
 
@@ -590,9 +602,6 @@ function Items:Compare(lootLink, lootIlvl, equipLoc)
 	local diff
 	if lootIlvl and base then
 		diff = lootIlvl - base
-	end
-	if equipLoc ~= "INVTYPE_FINGER" and equipLoc ~= "INVTYPE_TRINKET" then
-		second = nil
 	end
 	return base, diff, first, second
 end
